@@ -4,8 +4,9 @@ import { ArrowUpRight } from "lucide-react";
 export function CtaBand({ title = "Have a meaningful challenge in mind?", body = "Let’s make room for a thoughtful conversation.", href = "/contact", label = "Talk with NUVREN" }: { title?: string; body?: string; href?: string; label?: string }) {
   return (
     <section className="container-shell py-20 md:py-28">
-      <div className="relative overflow-hidden border border-silver/15 bg-midnight px-7 py-12 md:px-14 md:py-16">
-        <div aria-hidden="true" className="grid-surface absolute inset-0 opacity-50" />
+      <div className="relative overflow-hidden border border-silver/15 bg-[#101827] px-7 py-12 md:px-14 md:py-16">
+        <div aria-hidden="true" className="grid-surface absolute inset-0 opacity-70" />
+        <div aria-hidden="true" className="absolute -right-24 -top-40 h-96 w-96 rounded-full border border-signal/10" />
         <div className="relative flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
           <div className="max-w-2xl">
             <p className="eyebrow mb-4">The next step</p>

@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 export function SectionHeading({
   eyebrow,
   title,
@@ -5,7 +7,7 @@ export function SectionHeading({
   light = false,
 }: {
   eyebrow: string;
-  title: string;
+  title: ReactNode;
   description?: string;
   light?: boolean;
 }) {

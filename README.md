@@ -5,7 +5,7 @@ A responsive Next.js App Router website for NUVREN. Public copy is intentionally
 
 ## Requirements
 
-- Node.js 20.9 or later
+- Node.js 22 or later
 - npm
 
 ## Local setup
@@ -16,7 +16,7 @@ Copy-Item .env.example .env.local
 npm run dev
 ```
 
-Visit [http://localhost:3000](http://localhost:3000). Without mail credentials, pages work normally and submission endpoints return an explicit configuration error rather than showing false success.
+Visit [http://localhost:3000](http://localhost:3000). The public site works without optional provider configuration. Contact submissions require server-side Supabase credentials; team email notifications require the configured Resend credentials.
 
 ## Configuration
 
@@ -25,22 +25,22 @@ Set these values in `.env.local` or your hosting provider's secret settings:
 | Variable | Required | Purpose |
 | --- | --- | --- |
 | `NEXT_PUBLIC_SITE_URL` | Production | Confirmed canonical URL for metadata, sitemap, and robots |
-| `RESEND_API_KEY` | For form delivery | Server-only Resend API credential |
-| `CONTACT_TO_EMAIL` | For form delivery | Recipient for enquiries and career applications |
-| `CONTACT_FROM_EMAIL` | For form delivery | Verified sender identity in Resend |
+| `RESEND_API_KEY` | For email notifications | Server-only Resend API credential |
+| `CONTACT_TO_EMAIL` | For email notifications | Recipient for enquiries and career applications |
+| `CONTACT_FROM_EMAIL` | For email notifications | Verified sender identity in Resend |
 | `UPSTASH_REDIS_REST_URL` | Production | Shared server-side rate limiting |
 | `UPSTASH_REDIS_REST_TOKEN` | Production | Shared server-side rate limiting credential |
-| `SUPABASE_URL` | For CV uploads | Supabase project URL |
-| `SUPABASE_SERVICE_ROLE_KEY` | For CV uploads | Server-only service-role key; never expose to the browser |
+| `SUPABASE_URL` | For inquiry persistence and CV uploads | Supabase project URL |
+| `SUPABASE_SERVICE_ROLE_KEY` | For inquiry persistence and CV uploads | Server-only service-role key; never expose to the browser |
 | `SUPABASE_CV_BUCKET` | Optional | Existing **private** Storage bucket (defaults to `applications`) |
 
-Career applications without attachments need email configuration only. To enable CV attachments, create a private Supabase Storage bucket, restrict access through server-side service credentials, and configure the variables above. Uploaded files are limited to PDF/DOCX and 4 MB. No public object URL is created.
+Contact enquiries are persisted before notification email is attempted. If email delivery fails, the inquiry remains available to authorized staff and its notification can be retried from the admin inquiry view. Career applications still use the existing email-only workflow. To enable CV attachments, create a private Supabase Storage bucket, restrict access through server-side service credentials, and configure the variables above. Uploaded files are limited to PDF/DOCX and 4 MB. No public object URL is created.
 
 ## Forms and abuse controls
 
-- Contact and career endpoints validate required fields and email format server-side, trim and constrain text, reject overly short messages, and include a honeypot.
+- Contact and career endpoints validate required fields and email format server-side, constrain text, reject overly short messages, and include a honeypot. Contact enquiries use a server-only service role to write through a narrow database function and receive an idempotent public reference.
 - A shared Upstash sliding-window limit allows five requests per address per 15-minute window. Production submissions fail closed unless both Upstash variables are configured. Local development uses a process-local fallback.
-- Resend delivery is server-side. Missing configuration, provider failures, and upload failures return non-success responses.
+- Resend delivery is server-side. Contact email failures are tracked in a minimal notification outbox without discarding the saved inquiry. Career email or upload failures return non-success responses.
 - CV storage uses only the server-side service role key; keep all `.env*` secrets out of source control.
 - The site does not include analytics or advertising trackers.
 
@@ -49,8 +49,20 @@ Career applications without attachments need email configuration only. To enable
 ```bash
 npm run typecheck
 npm run lint
+npm run test
 npm run build
 ```
+
+For local Supabase schema and RLS checks, start Docker Desktop and run:
+
+```bash
+npx supabase start
+npx supabase db reset
+npm run test:db
+npx supabase stop
+```
+
+These commands use only the local Supabase stack. For a hosted migration, verify the linked target, preview with `npx supabase db push --dry-run --remote --skip-vault`, review the exact migration list, and obtain explicit release approval before applying it.
 
 ## Deployment
 

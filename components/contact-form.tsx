@@ -1,13 +1,14 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useRef, useState } from "react";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 
-type Props = { career?: boolean };
+type Props = { career?: boolean; openings?: { id: string; title: string }[] };
 
-export function ContactForm({ career = false }: Props) {
+export function ContactForm({ career = false, openings = [] }: Props) {
   const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
   const [message, setMessage] = useState("");
+  const idempotencyKey = useRef<{ value: string; fingerprint: string } | null>(null);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -15,13 +16,29 @@ export function ContactForm({ career = false }: Props) {
     setMessage("");
     const form = event.currentTarget;
     const data = new FormData(form);
+    const file = data.get("cv");
+    const fingerprint = JSON.stringify([
+      data.get("name"),
+      data.get("email"),
+      data.get("organization"),
+      data.get("interest"),
+      data.get("openingId"),
+      data.get("areaOfInterest"),
+      data.get("message"),
+      file instanceof File ? [file.name, file.size, file.lastModified] : null,
+    ]);
+    if (!idempotencyKey.current || idempotencyKey.current.fingerprint !== fingerprint) {
+      idempotencyKey.current = { value: crypto.randomUUID(), fingerprint };
+    }
+    data.set("idempotencyKey", idempotencyKey.current.value);
     try {
       const response = await fetch(career ? "/api/careers" : "/api/contact", { method: "POST", body: data });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Something went wrong. Please try again.");
       setStatus("success");
-      setMessage(result.message);
+      setMessage(result.referenceCode ? `${result.message} Reference: ${result.referenceCode}` : result.message);
       form.reset();
+      idempotencyKey.current = null;
     } catch (error) {
       setStatus("error");
       setMessage(error instanceof Error ? error.message : "Something went wrong. Please try again.");
@@ -47,8 +64,14 @@ export function ContactForm({ career = false }: Props) {
       </div>
       {career ? (
         <>
+          {openings.length > 0 && <label><span className="field-label">Position (optional)</span>
+            <select className="field" name="openingId" defaultValue="">
+              <option value="">General interest</option>
+              {openings.map((opening) => <option key={opening.id} value={opening.id}>{opening.title}</option>)}
+            </select>
+          </label>}
           <label><span className="field-label">Area of interest *</span>
-            <select className="field" name="role" required defaultValue="">
+            <select className="field" name="areaOfInterest" required defaultValue="">
               <option value="" disabled>Select an area</option>
               <option>Artificial intelligence</option><option>Software engineering</option><option>Digital strategy</option><option>Research and prototyping</option><option>Internship</option><option>Other</option>
             </select>
@@ -58,6 +81,7 @@ export function ContactForm({ career = false }: Props) {
         </>
       ) : (
         <>
+          <label><span className="field-label">Organization</span><input className="field" name="organization" autoComplete="organization" maxLength={200} placeholder="Company or organization (optional)" /></label>
           <label><span className="field-label">What can we help with? *</span>
             <select className="field" name="interest" required defaultValue="">
               <option value="" disabled>Select a conversation topic</option>
@@ -67,7 +91,7 @@ export function ContactForm({ career = false }: Props) {
           <label><span className="field-label">Your message *</span><textarea className="field min-h-36 resize-y" name="message" required maxLength={3000} placeholder="Share a little context about what you are looking to achieve." /></label>
         </>
       )}
-      <div className="absolute -left-[10000px] top-auto h-px w-px overflow-hidden" aria-hidden="true">
+      <div className="absolute left-[-10000px] top-auto h-px w-px overflow-hidden" aria-hidden="true">
         <label>Leave this field empty<input tabIndex={-1} autoComplete="off" name="website" /></label>
       </div>
       <p aria-live="polite" className={`min-h-5 text-xs ${status === "error" ? "text-rose-300" : "text-silver/65"}`}>{status === "error" ? message : ""}</p>

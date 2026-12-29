@@ -1,104 +1,187 @@
 import Link from "next/link";
-import { ArrowDown, ArrowRight, ArrowUpRight, Orbit, Sparkles } from "lucide-react";
+import Image from "next/image";
+import { ArrowDown, ArrowRight, ArrowUpRight, Globe2, Orbit } from "lucide-react";
 import { CtaBand } from "@/components/cta-band";
-import { FeatureGrid } from "@/components/feature-grid";
+import { Reveal } from "@/components/reveal";
 import { SectionHeading } from "@/components/section-heading";
 import { divisions, services, solutions } from "@/lib/content";
 
 export default function HomePage() {
   return (
     <>
-      <section className="relative min-h-[650px] overflow-hidden border-b rule md:min-h-[730px]">
-        <div aria-hidden="true" className="grid-surface absolute inset-0 opacity-60" />
-        <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(ellipse_at_72%_46%,rgba(35,59,87,.48),transparent_48%)]" />
-        <div aria-hidden="true" className="pointer-events-none absolute right-[-230px] top-[90px] h-[620px] w-[620px] rounded-full border border-silver/[.09] md:right-[-60px] md:top-[40px] md:h-[720px] md:w-[720px]">
-          <div className="absolute inset-[8%] rounded-full border border-silver/[.1]" />
-          <div className="absolute inset-[18%] rounded-full border border-silver/[.11]" />
-          <div className="absolute inset-[30%] rounded-full border border-silver/[.1]" />
-          <div className="absolute left-[17%] top-[27%] h-2 w-2 rounded-full bg-silver/70 shadow-[0_0_26px_6px_rgba(199,210,223,.35)]" />
-          <div className="absolute right-[20%] top-[63%] h-1.5 w-1.5 rounded-full bg-silver/50" />
-        </div>
-        <div className="container-shell relative flex min-h-[650px] flex-col justify-center py-20 md:min-h-[730px]">
-          <div className="rise-in max-w-[780px]">
-            <p className="eyebrow mb-7 flex items-center gap-3"><span className="h-px w-8 bg-silver/50" /> An independent technology company, founded in Nepal</p>
-            <h1 className="display-title max-w-4xl">Engineering<br className="hidden sm:block" /> tomorrow.<br /><span className="text-silver/55">Intelligence beyond.</span></h1>
-            <p className="mt-8 max-w-xl text-base leading-8 text-silver/65 md:text-lg">We bring software engineering, applied intelligence, and exploratory thinking together to make technology more useful.</p>
-            <div className="mt-9 flex flex-wrap gap-3">
+      <section className="relative min-h-170 overflow-hidden border-b rule md:min-h-190">
+        <div aria-hidden="true" className="grid-surface absolute inset-0 opacity-70" />
+        <div aria-hidden="true" className="hero-atmosphere absolute inset-0" />
+        <div className="wide-shell relative grid min-h-170 items-center md:min-h-190 md:grid-cols-[1.05fr_.95fr]">
+          <div className="relative z-10 max-w-200 py-16 md:py-20">
+            <p className="eyebrow hero-entry hero-entry--1 mb-8 flex items-center gap-3"><span className="h-px w-9 bg-signal/80" /> Independent technology company / Nepal</p>
+            <h1 className="display-title hero-entry hero-entry--2">Engineering<br />tomorrow.<br /><span className="text-silver/50">Intelligence beyond.</span></h1>
+            <p className="hero-entry hero-entry--3 mt-8 max-w-145 text-[16px] leading-8 text-silver/70 md:text-[18px]">Software engineering, applied intelligence, and exploratory systems—designed for organizations moving beyond the expected.</p>
+            <div className="hero-entry hero-entry--4 mt-9 flex flex-wrap gap-3">
               <Link href="/contact" className="button-primary">Start a conversation <ArrowUpRight size={15} /></Link>
               <Link href="/about" className="button-secondary">Discover NUVREN <ArrowRight size={15} /></Link>
             </div>
           </div>
-          <div className="absolute bottom-8 left-0 right-0 hidden items-center justify-between border-t rule pt-5 text-[10px] uppercase tracking-[.15em] text-silver/45 md:flex">
-            <span>Independent by design</span><span className="flex items-center gap-2"><ArrowDown size={13} /> A longer view of technology</span><span>01 — 04 / Our divisions</span>
-          </div>
-        </div>
-      </section>
 
-      <section className="container-shell grid gap-10 py-20 md:grid-cols-[.8fr_1.2fr] md:gap-20 md:py-28">
-        <div><p className="eyebrow">01 / An introduction</p><div className="mt-8 inline-flex h-12 w-12 items-center justify-center border border-silver/15"><Orbit size={19} strokeWidth={1.4} /></div></div>
-        <div>
-          <h2 className="font-display text-3xl leading-tight tracking-[-.045em] md:text-[42px]">A technology company for the questions that matter—and the possibilities still taking shape.</h2>
-          <p className="mt-6 max-w-2xl text-sm leading-7 text-silver/60">NUVREN is a Nepal-founded technology company bringing together engineering, digital practice, and early-stage research. We are building our capabilities deliberately: starting with clear problems, creating thoughtful solutions, and staying honest about what is proven and what is still an experiment.</p>
-          <Link href="/about" className="mt-7 inline-flex items-center gap-2 text-sm text-pearl">More about us <ArrowRight size={15} /></Link>
-        </div>
-      </section>
-
-      <section className="border-y rule bg-[#0d141e] py-20 md:py-28">
-        <div className="container-shell">
-          <SectionHeading eyebrow="02 / Our divisions" title="Four perspectives. One connected practice." description="Focused teams for the challenges ahead—built to work together when the work calls for it." />
-          <div className="mt-11"><FeatureGrid items={divisions} columns={4} /></div>
-        </div>
-      </section>
-
-      <section className="container-shell py-20 md:py-28">
-        <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
-          <SectionHeading eyebrow="03 / What we do" title="Technology that earns its place." description="From the first useful question to the systems that support it, we bring strategy and delivery into the same conversation." />
-          <Link href="/services" className="inline-flex shrink-0 items-center gap-2 pb-1 text-sm text-pearl">Explore services <ArrowRight size={15} /></Link>
-        </div>
-        <div className="mt-11"><FeatureGrid items={services.slice(0, 3)} columns={3} /></div>
-      </section>
-
-      <section className="border-y rule bg-[#0d141e] py-20 md:py-28">
-        <div className="container-shell">
-          <SectionHeading eyebrow="04 / Where we focus" title="Context changes everything." description="We are interested in applying thoughtful technology to sectors where better systems can make a meaningful difference." />
-          <div className="mt-11"><FeatureGrid items={solutions.slice(0, 3)} columns={3} /></div>
-        </div>
-      </section>
-
-      <section className="container-shell grid gap-12 py-20 md:grid-cols-2 md:items-center md:py-28">
-        <div className="relative min-h-[340px] overflow-hidden border border-silver/10 bg-[#0d1622] p-8">
-          <div aria-hidden="true" className="grid-surface absolute inset-0 opacity-70" />
-          <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(90,119,150,.22),transparent_52%)]" />
-          <div className="relative flex h-full min-h-[275px] flex-col justify-between">
-            <div className="flex items-center justify-between"><span className="eyebrow">Concept / 001</span><Sparkles size={17} className="text-silver/65" /></div>
-            <div className="mx-auto my-9 grid h-36 w-36 place-items-center rounded-full border border-silver/20">
-              <div className="grid h-24 w-24 place-items-center rounded-full border border-silver/25"><div className="h-10 w-10 rotate-45 border border-silver/55" /></div>
+          <div aria-label="Abstract visualization of connected intelligent systems" className="hero-visual-enter absolute -right-45 top-1/2 hidden h-142.5 w-142.5 -translate-y-1/2 lg:block">
+            <div aria-hidden="true" className="hero-aura absolute inset-[14%] rounded-full" />
+            <div className="orbit-slow absolute inset-0 rounded-full border border-silver/11">
+              <span className="absolute left-[13%] top-[18%] h-2 w-2 rounded-full bg-signal shadow-[0_0_24px_5px_rgba(184,244,209,.24)]" />
+              <span className="pulse-line absolute bottom-[16%] right-[20%] h-1.5 w-1.5 rounded-full bg-signal-blue" />
             </div>
-            <p className="font-mono text-[10px] leading-5 text-silver/50">ILLUSTRATIVE SYSTEM STUDY<br />NOT A DEPLOYED PRODUCT OR CLIENT PROJECT</p>
+            <div className="absolute inset-[12%] rounded-full border border-silver/12" />
+            <div className="absolute inset-[27%] rounded-full border border-silver/[0.14]" />
+            <div className="absolute inset-[20%] rounded-full border border-dashed border-signal/12" />
+            <div className="float-slow absolute left-1/2 top-1/2 h-44 w-44 -translate-x-1/2 -translate-y-1/2 border border-silver/20 bg-obsidian/70 backdrop-blur">
+              <div className="absolute inset-7 border border-signal/20" />
+              <div className="absolute inset-9.5 grid place-items-center border border-silver/25">
+                <Orbit size={28} strokeWidth={1} className="text-signal" />
+              </div>
+            </div>
+            <div className="absolute right-[5%] top-[44%] border-l border-silver/20 px-4 py-2 font-mono text-[9px] leading-5 text-silver/45">
+              SYSTEM / ACTIVE<br /><span className="text-signal/80">SIGNAL 04.28</span>
+            </div>
           </div>
         </div>
-        <div>
-          <p className="eyebrow mb-5">05 / Projects & prototypes</p>
-          <h2 className="section-title">Show the work.<br />Respect the truth.</h2>
-          <p className="mt-6 text-sm leading-7 text-silver/60">Our public project portfolio is taking shape. Rather than imply client work or deployed products that we cannot verify, we share concept studies and prototypes with their status clearly labeled.</p>
-          <Link href="/projects" className="mt-7 inline-flex items-center gap-2 text-sm text-pearl">See project approach <ArrowRight size={15} /></Link>
+        <div className="wide-shell absolute bottom-7 left-1/2 hidden -translate-x-1/2 items-center justify-between border-t border-white/[0.07] pt-5 md:flex">
+          <span className="eyebrow text-silver/35!">Independent by design</span>
+          <span className="flex items-center gap-2 font-mono text-[9px] uppercase tracking-[.14em] text-silver/45"><ArrowDown size={12} /> Explore NUVREN</span>
+          <span className="eyebrow text-silver/35!">01 / 06</span>
         </div>
       </section>
 
-      <section className="border-y rule bg-[#0d141e] py-20 md:py-24">
-        <div className="container-shell flex flex-col gap-8 md:flex-row md:items-center md:justify-between">
-          <div className="max-w-2xl"><p className="eyebrow mb-5">06 / Research & innovation</p><h2 className="section-title">Curiosity, with a method.</h2><p className="mt-5 text-sm leading-7 text-silver/60">We are interested in responsible AI, human-centered automation, and the systems that make emerging technology practical. Our research direction is exploratory—not a claim of published results.</p></div>
-          <Link href="/research" className="button-secondary w-fit">Our areas of inquiry <ArrowRight size={15} /></Link>
+      <section className="container-shell py-20 md:py-32">
+        <Reveal>
+          <div className="grid gap-10 md:grid-cols-[260px_1fr] md:gap-16">
+            <div>
+              <p className="eyebrow">01 / Company</p>
+              <Globe2 size={18} strokeWidth={1.3} className="mt-8 text-signal/70" />
+            </div>
+            <div>
+              <h2 className="max-w-225 font-display text-[38px] leading-[1.04] tracking-[-.055em] md:text-[62px]">Built in Nepal.<br /><span className="text-silver/45">Designed for what comes next.</span></h2>
+              <div className="mt-8 grid gap-7 border-t rule pt-7 md:grid-cols-[1fr_180px]">
+                <p className="max-w-2xl text-[15px] leading-7 text-silver/65">NUVREN is an independent technology company bringing engineering discipline and exploratory thinking into the same practice. We create useful software, examine intelligent systems, and build toward a more capable future—without overstating the present.</p>
+                <Link href="/about" className="flex items-start justify-between border-l border-silver/15 pl-5 text-sm transition hover:border-signal/50">About NUVREN <ArrowUpRight size={15} /></Link>
+              </div>
+            </div>
+          </div>
+        </Reveal>
+      </section>
+
+      <section className="border-y rule bg-[#0d131d] py-20 md:py-28">
+        <div className="container-shell">
+          <Reveal>
+            <SectionHeading eyebrow="02 / Capabilities" title="Technology, considered end to end." description="From the first strategic question through implementation and evolution, we connect design, engineering, and applied intelligence." />
+          </Reveal>
+          <Reveal className="mt-12">
+            <div className="grid gap-4 md:grid-cols-3">
+              {services.slice(0, 3).map((item, index) => (
+                <Link href="/services" key={item.title} className="capability-card stagger-item group overflow-hidden border border-silver/12 bg-obsidian transition-colors hover:border-signal/35">
+                  <div className="relative aspect-[1.55] overflow-hidden bg-[#101824]">
+                    {item.image && <Image src={item.image} alt="" fill sizes="(max-width: 768px) 100vw, 33vw" className="object-cover transition-transform duration-700 group-hover:scale-105" />}
+                    <div aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-obsidian/75 via-transparent to-white/2.5" />
+                    <span className="absolute left-5 top-5 font-mono text-[9px] uppercase tracking-[.18em] text-pearl/65">Capability / 0{index + 1}</span>
+                    <span aria-hidden="true" className="absolute bottom-5 right-5 h-2 w-2 rounded-full bg-signal shadow-[0_0_20px_4px_rgba(184,244,209,.35)]" />
+                  </div>
+                  <div className="p-6 md:p-7">
+                    <h3 className="font-display text-[23px] tracking-[-0.035em]">{item.title}</h3>
+                    <p className="mt-3 min-h-12 text-sm leading-6 text-silver/55">{item.description}</p>
+                    <span className="mt-5 inline-flex items-center gap-2 text-xs text-silver/70 group-hover:text-signal">Explore capability <ArrowRight size={13} /></span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </Reveal>
         </div>
       </section>
 
-      <section className="container-shell grid gap-8 py-20 md:grid-cols-2 md:py-24">
-        <Link href="/careers" className="group card-outline flex min-h-56 flex-col justify-between p-7 transition hover:bg-midnight/60">
-          <p className="eyebrow">07 / Careers</p><div><h2 className="font-display text-2xl">Build with intention.</h2><p className="mt-3 text-sm text-silver/60">We welcome thoughtful builders at different stages of their journey.</p></div><span className="flex items-center gap-2 text-xs text-silver">Explore opportunities <ArrowUpRight size={14} /></span>
-        </Link>
-        <Link href="/contact" className="group card-outline flex min-h-56 flex-col justify-between p-7 transition hover:bg-midnight/60">
-          <p className="eyebrow">08 / Contact</p><div><h2 className="font-display text-2xl">Good work begins with a question.</h2><p className="mt-3 text-sm text-silver/60">Tell us what you are working through. We will take it from there.</p></div><span className="flex items-center gap-2 text-xs text-silver">Start a conversation <ArrowUpRight size={14} /></span>
-        </Link>
+      <section className="container-shell py-20 md:py-32">
+        <Reveal>
+          <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
+            <SectionHeading eyebrow="03 / Divisions" title={<>Four disciplines.<br />One operating principle.</>} description="Focused practices, deliberately connected when a challenge benefits from more than one perspective." />
+            <Link href="/divisions" className="button-secondary w-fit">Explore divisions <ArrowRight size={15} /></Link>
+          </div>
+        </Reveal>
+        <Reveal className="mt-12">
+          <div className="grid border-t rule md:grid-cols-2">
+            {divisions.map((division, index) => (
+              <Link href="/divisions" key={division.title} className="group grid min-h-56 grid-cols-[56px_1fr] gap-5 border-b rule py-8 transition md:grid-cols-[72px_1fr] md:px-7 md:hover:bg-white/[0.018]">
+                <span className="font-mono text-[10px] text-signal/65">0{index + 1}</span>
+                <div>
+                  <div className="flex items-start justify-between gap-4">
+                    <div>
+                      <p className="eyebrow text-[9px]!">{division.tag}</p>
+                      <h3 className="mt-4 font-display text-[25px] tracking-[-.035em]">{division.title}</h3>
+                    </div>
+                    {division.image && <Image src={division.image} alt="" width={160} height={94} sizes="(max-width: 640px) 96px, 144px" className="mt-1 h-15.5 w-24 shrink-0 border border-silver/10 object-cover sm:h-18.75 sm:w-32 md:h-20.5 md:w-36" />}
+                  </div>
+                  <p className="mt-4 max-w-lg text-sm leading-6 text-silver/55">{division.description}</p>
+                  <ArrowUpRight size={15} className="mt-7 text-silver/45 transition group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-signal" />
+                </div>
+              </Link>
+            ))}
+          </div>
+        </Reveal>
+      </section>
+
+      <section className="border-y rule bg-[#0d131d] py-20 md:py-32">
+        <div className="container-shell">
+          <Reveal>
+            <SectionHeading eyebrow="04 / Sectors" title="Context shapes the system." description="We are interested in the sectors where better information, clearer workflows, and responsible intelligence can improve outcomes." />
+          </Reveal>
+          <Reveal className="mt-12">
+            <div className="grid gap-px bg-silver/12 md:grid-cols-3">
+              {solutions.slice(0, 3).map((solution, index) => (
+                <Link href="/solutions" key={solution.title} className="group min-h-64 bg-[#0d131d] p-7 md:p-8">
+                  <span className="font-mono text-[9px] text-silver/35">0{index + 1}</span>
+                  {solution.image && <Image src={solution.image} alt="" width={960} height={560} sizes="(max-width: 768px) 100vw, 33vw" className="mt-6 aspect-video w-full border border-silver/12 object-cover" />}
+                  <h3 className="mt-6 font-display text-xl tracking-tight">{solution.title}</h3>
+                  <p className="mt-4 text-sm leading-6 text-silver/55">{solution.description}</p>
+                </Link>
+              ))}
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      <section className="container-shell grid gap-10 py-20 md:grid-cols-[1fr_1fr] md:gap-16 md:py-32">
+        <Reveal>
+          <div className="relative min-h-107.5 overflow-hidden border border-silver/12 bg-[#101824]">
+            <div aria-hidden="true" className="grid-surface absolute inset-0 opacity-80" />
+            <div aria-hidden="true" className="absolute left-1/2 top-1/2 h-70 w-70 -translate-x-1/2 -translate-y-1/2 rounded-full border border-silver/13" />
+            <div aria-hidden="true" className="absolute left-1/2 top-1/2 h-45 w-45 -translate-x-1/2 -translate-y-1/2 rotate-45 border border-signal/25" />
+            <div className="absolute left-7 top-7 eyebrow">Concept study / 001</div>
+            <div className="absolute bottom-7 left-7 font-mono text-[9px] leading-5 text-silver/45">ILLUSTRATIVE SYSTEM<br />NOT A DEPLOYED PRODUCT</div>
+          </div>
+        </Reveal>
+        <Reveal>
+          <div className="flex min-h-107.5 flex-col justify-center">
+            <p className="eyebrow">05 / Work & research</p>
+            <h2 className="mt-6 section-title">Show the work.<br /><span className="text-silver/45">Respect the truth.</span></h2>
+            <p className="mt-6 max-w-xl text-sm leading-7 text-silver/60">Our portfolio is taking shape. We publish concept studies and prototypes only with clear status labels—rather than presenting unverified results as client work or deployed products.</p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link href="/projects" className="button-secondary">View work <ArrowRight size={15} /></Link>
+              <Link href="/research" className="inline-flex min-h-12.5 items-center gap-2 px-2 text-xs text-silver/70">Research direction <ArrowUpRight size={14} /></Link>
+            </div>
+          </div>
+        </Reveal>
+      </section>
+
+      <section className="border-t rule">
+        <div className="container-shell grid md:grid-cols-2">
+          <Link href="/careers" className="group border-b border-silver/12 py-14 md:border-b-0 md:border-r md:py-20 md:pr-16">
+            <p className="eyebrow">06 / Careers</p>
+            <h2 className="mt-5 font-display text-[38px] tracking-tighter md:text-5xl">Build with intention.</h2>
+            <p className="mt-4 text-sm text-silver/55">Join the conversation about thoughtful work.</p>
+            <span className="mt-8 inline-flex items-center gap-2 text-xs text-silver/70 group-hover:text-signal">Explore opportunities <ArrowUpRight size={14} /></span>
+          </Link>
+          <Link href="/contact" className="group py-14 md:py-20 md:pl-16">
+            <p className="eyebrow">07 / Contact</p>
+            <h2 className="mt-5 font-display text-[38px] tracking-tighter md:text-5xl">Start with a question.</h2>
+            <p className="mt-4 text-sm text-silver/55">Tell us what you are working through.</p>
+            <span className="mt-8 inline-flex items-center gap-2 text-xs text-silver/70 group-hover:text-signal">Begin a conversation <ArrowUpRight size={14} /></span>
+          </Link>
+        </div>
       </section>
       <CtaBand />
     </>

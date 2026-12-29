@@ -1,28 +1,51 @@
 import type { Metadata } from "next";
-import { ArrowUpRight, FlaskConical } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import { CtaBand } from "@/components/cta-band";
 import { PageHero } from "@/components/page-hero";
+import { getPublishedPortfolioItems } from "@/lib/content/public";
 
-export const metadata: Metadata = { title: "Projects", description: "NUVREN's portfolio approach: prototypes and illustrative studies, clearly labeled." };
+export const metadata: Metadata = {
+  title: "Projects",
+  description: "Explore NUVREN portfolio items with their concept, prototype, or delivered status clearly identified.",
+};
 
-export default function ProjectsPage() {
-  return <>
-    <PageHero eyebrow="Projects" title="A portfolio should tell the truth." intro="We are building a body of work and will share it here as projects become ready to show. Until then, we would rather be precise about what is—and is not—available." />
-    <section className="container-shell py-20 md:py-28">
-      <article className="grid overflow-hidden border rule md:grid-cols-[1.1fr_.9fr]">
-        <div className="grid-surface relative flex min-h-72 items-center justify-center overflow-hidden bg-[#101a28] p-10">
-          <div aria-hidden="true" className="absolute h-56 w-56 rounded-full border border-silver/20"><div className="absolute inset-7 rounded-full border border-silver/20" /><div className="absolute inset-16 rotate-45 border border-silver/25" /></div>
-          <div className="relative grid h-16 w-16 place-items-center rounded-full border border-silver/25 bg-obsidian/70"><FlaskConical size={21} strokeWidth={1.3} /></div>
-          <span className="absolute bottom-5 left-5 eyebrow">Illustrative concept</span>
+export default async function ProjectsPage() {
+  const items = await getPublishedPortfolioItems();
+  return (
+    <>
+      <PageHero eyebrow="Portfolio" title="A portfolio should tell the truth." intro="Explore work only when it is ready to share. Concepts, prototypes, and delivered projects are labeled clearly, and case studies require verified evidence and permission." />
+      <section className="container-shell py-16 md:py-24">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-5">
+          <div><p className="eyebrow">Selected work</p><h2 className="mt-3 font-display text-2xl">Published portfolio</h2></div>
+          <Link href="/case-studies" className="inline-flex items-center gap-2 text-xs text-silver/70 hover:text-pearl">Case studies <ArrowUpRight size={14} /></Link>
         </div>
-        <div className="flex flex-col justify-center p-8 md:p-11">
-          <p className="eyebrow">Concept study / not a product</p>
-          <h2 className="mt-5 font-display text-2xl">Human-centered workflow exploration</h2>
-          <p className="mt-4 text-sm leading-7 text-silver/60">An illustrative, non-client concept for considering how an AI-assisted workflow might present context, evidence, and human review. This is a direction for exploration—not a deployed system, completed engagement, or performance claim.</p>
-          <span className="mt-7 inline-flex w-fit items-center gap-2 border border-silver/15 px-3 py-2 text-[10px] uppercase tracking-[.12em] text-silver/60"><span className="h-1.5 w-1.5 rounded-full bg-silver/60" /> Concept only <ArrowUpRight size={12} /></span>
-        </div>
-      </article>
-      <p className="mt-8 text-xs leading-6 text-silver/45">No customer names, logos, endorsements, project outcomes, or case-study metrics are presented here. Future portfolio items will be published only with permission and verifiable context.</p>
-    </section><CtaBand title="Interested in building something together?" />
-  </>;
+        {items.length ? (
+          <div className="grid gap-5 md:grid-cols-2">
+            {items.map((item) => (
+              <Link key={item.id} href={`/projects/${item.slug}`} className="group overflow-hidden border rule bg-[#0d131d] transition-colors hover:bg-white/2">
+                {item.image_path ? (
+                  <div className="relative aspect-video overflow-hidden bg-[#101824]">
+                    <Image src={item.image_path} alt="" fill sizes="(max-width: 768px) 100vw, 50vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.02]" />
+                  </div>
+                ) : (
+                  <div aria-hidden="true" className="grid aspect-video place-items-center bg-[#101824]"><span className="eyebrow">NUVREN / Work</span></div>
+                )}
+                <div className="p-6 md:p-8">
+                  <p className="eyebrow">{item.kind === "delivered" ? "Delivered work" : item.kind === "prototype" ? "Prototype" : "Concept study"}</p>
+                  <h3 className="mt-4 font-display text-2xl tracking-tight">{item.title}</h3>
+                  <p className="mt-3 text-sm leading-6 text-silver/60">{item.summary}</p>
+                  <span className="mt-6 inline-flex items-center gap-2 text-xs text-silver/70 group-hover:text-signal">Read project <ArrowUpRight size={14} /></span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        ) : (
+          <div className="card-outline p-8 text-sm leading-6 text-silver/60">No portfolio items are published yet. We will share work when its status and permission are ready to verify.</div>
+        )}
+      </section>
+      <CtaBand title="Interested in building something together?" />
+    </>
+  );
 }

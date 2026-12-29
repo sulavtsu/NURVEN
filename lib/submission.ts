@@ -4,20 +4,35 @@ import { Ratelimit } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";
 
 type RateRecord = { count: number; resetAt: number };
+const CV_BUCKET = "applications";
 const globalForRateLimit = globalThis as typeof globalThis & { submissionRateLimit?: Map<string, RateRecord> };
 const rateLimit = globalForRateLimit.submissionRateLimit ??= new Map();
+const globalForChatRateLimit = globalThis as typeof globalThis & { chatRateLimit?: Map<string, RateRecord> };
+const chatRateLimit = globalForChatRateLimit.chatRateLimit ??= new Map();
 const WINDOW_MS = 15 * 60 * 1000;
 const MAX_REQUESTS = 5;
+const CHAT_WINDOW_MS = 15 * 60 * 1000;
+const CHAT_MAX_REQUESTS = 15;
 const upstashUrl = process.env.UPSTASH_REDIS_REST_URL;
 const upstashToken = process.env.UPSTASH_REDIS_REST_TOKEN;
-const sharedRateLimiter = upstashUrl && upstashToken
-  ? new Ratelimit({
-      redis: new Redis({ url: upstashUrl, token: upstashToken }),
-      limiter: Ratelimit.slidingWindow(MAX_REQUESTS, "15 m"),
-      prefix: "nuvren:submission",
-      analytics: false,
-    })
-  : null;
+const sharedRateLimiters = {
+  submission: upstashUrl && upstashToken
+    ? new Ratelimit({
+        redis: new Redis({ url: upstashUrl, token: upstashToken }),
+        limiter: Ratelimit.slidingWindow(MAX_REQUESTS, "15 m"),
+        prefix: "nuvren:submission",
+        analytics: false,
+      })
+    : null,
+  chat: upstashUrl && upstashToken
+    ? new Ratelimit({
+        redis: new Redis({ url: upstashUrl, token: upstashToken }),
+        limiter: Ratelimit.slidingWindow(CHAT_MAX_REQUESTS, "15 m"),
+        prefix: "nuvren:chat",
+        analytics: false,
+      })
+    : null,
+};
 
 export function requestKey(request: NextRequest) {
   const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
@@ -25,8 +40,9 @@ export function requestKey(request: NextRequest) {
   return createHash("sha256").update(address).digest("hex");
 }
 
-export async function checkRateLimit(key: string): Promise<"allowed" | "limited" | "unavailable"> {
+export async function checkRateLimit(key: string, scope: "submission" | "chat" = "submission"): Promise<"allowed" | "limited" | "unavailable"> {
   if ((upstashUrl && !upstashToken) || (!upstashUrl && upstashToken)) return "unavailable";
+  const sharedRateLimiter = sharedRateLimiters[scope];
   if (sharedRateLimiter) {
     try {
       const { success } = await sharedRateLimiter.limit(key);
@@ -39,15 +55,18 @@ export async function checkRateLimit(key: string): Promise<"allowed" | "limited"
   if (process.env.NODE_ENV === "production") return "unavailable";
 
   const now = Date.now();
-  const current = rateLimit.get(key);
+  const limitStore = scope === "chat" ? chatRateLimit : rateLimit;
+  const windowMs = scope === "chat" ? CHAT_WINDOW_MS : WINDOW_MS;
+  const maxRequests = scope === "chat" ? CHAT_MAX_REQUESTS : MAX_REQUESTS;
+  const current = limitStore.get(key);
   if (!current || current.resetAt <= now) {
-    rateLimit.set(key, { count: 1, resetAt: now + WINDOW_MS });
-    if (rateLimit.size > 10_000) {
-      for (const [storedKey, record] of rateLimit) if (record.resetAt <= now) rateLimit.delete(storedKey);
+    limitStore.set(key, { count: 1, resetAt: now + windowMs });
+    if (limitStore.size > 10_000) {
+      for (const [storedKey, record] of limitStore) if (record.resetAt <= now) limitStore.delete(storedKey);
     }
     return "allowed";
   }
-  if (current.count >= MAX_REQUESTS) return "limited";
+  if (current.count >= maxRequests) return "limited";
   current.count += 1;
   return "allowed";
 }
@@ -83,12 +102,11 @@ export async function sendNotification(subject: string, text: string, replyTo?: 
 export async function uploadPrivateCv(file: File) {
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  const bucket = process.env.SUPABASE_CV_BUCKET || "applications";
   if (!url || !key) return null;
 
   const extension = file.type === "application/pdf" ? "pdf" : "docx";
   const path = `${new Date().toISOString().slice(0, 10)}/${randomUUID()}.${extension}`;
-  const endpoint = `${url.replace(/\/+$/, "")}/storage/v1/object/${encodeURIComponent(bucket)}/${path}`;
+  const endpoint = `${url.replace(/\/+$/, "")}/storage/v1/object/${CV_BUCKET}/${path}`;
   const response = await fetch(endpoint, {
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, apikey: key, "Content-Type": file.type, "x-upsert": "false" },
@@ -105,9 +123,8 @@ export async function uploadPrivateCv(file: File) {
 export async function deletePrivateCv(path: string) {
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  const bucket = process.env.SUPABASE_CV_BUCKET || "applications";
   if (!url || !key) return false;
-  const endpoint = `${url.replace(/\/+$/, "")}/storage/v1/object/${encodeURIComponent(bucket)}/${path}`;
+  const endpoint = `${url.replace(/\/+$/, "")}/storage/v1/object/${CV_BUCKET}/${path}`;
   try {
     const response = await fetch(endpoint, {
       method: "DELETE",

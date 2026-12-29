@@ -1,20 +1,35 @@
+"use client";
+
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
+import { usePathname } from "next/navigation";
 
 const footerLinks = [
-  { heading: "Explore", links: [["About", "/about"], ["Divisions", "/divisions"], ["Services", "/services"], ["Projects", "/projects"]] },
+  { heading: "Explore", links: [["About", "/about"], ["Divisions", "/divisions"], ["Services", "/services"], ["Portfolio", "/projects"], ["Case studies", "/case-studies"], ["NUVREN Labs", "/labs"]] },
   { heading: "Perspectives", links: [["Solutions", "/solutions"], ["Research", "/research"], ["Careers", "/careers"], ["Contact", "/contact"]] },
   { heading: "Legal", links: [["Privacy policy", "/privacy"], ["Terms of service", "/terms"]] },
 ];
 
 export function SiteFooter() {
+  const pathname = usePathname();
+  if (pathname.startsWith("/admin")) return null;
+
   return (
-    <footer className="border-t rule bg-[#080c12]">
-      <div className="container-shell py-16">
-        <div className="grid gap-12 border-b rule pb-14 md:grid-cols-[1.4fr_2fr]">
+    <footer className="border-t rule bg-[#070a0f]">
+      <div className="container-shell py-14 md:py-20">
+        <div className="grid gap-12 border-b rule pb-12 md:grid-cols-[1.35fr_2fr] md:pb-16">
           <div>
-            <Link href="/" className="font-display text-lg font-semibold tracking-[.2em]">NUVREN</Link>
-            <p className="mt-4 max-w-xs text-sm leading-7 text-silver/60">Engineering Tomorrow.<br />Intelligence Beyond.</p>
+            <Link href="/" className="inline-flex items-center gap-3">
+              <Image
+                src="/nuvren-logo-horizontal.png"
+                alt="NUVREN"
+                width={641}
+                height={154}
+                className="h-14 w-auto max-w-full object-contain"
+              />
+            </Link>
+            <p className="mt-5 max-w-xs font-display text-[23px] leading-[1.15] tracking-tight text-pearl/90">Engineering tomorrow.<br /><span className="text-silver/45">Intelligence beyond.</span></p>
             <Link href="/contact" className="mt-7 inline-flex items-center gap-2 text-sm text-pearl hover:text-silver">
               Start a conversation <ArrowUpRight size={15} />
             </Link>

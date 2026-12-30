@@ -1,7 +1,9 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
+import { getSupabaseConfig } from "@/lib/supabase/config";
 
 export async function getPublishedPortfolioItems() {
+  if (!getSupabaseConfig()) return [];
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("portfolio_items")
@@ -15,6 +17,7 @@ export async function getPublishedPortfolioItems() {
 }
 
 export async function getPublishedPortfolioItem(slug: string) {
+  if (!getSupabaseConfig()) return null;
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("portfolio_items")
@@ -29,6 +32,7 @@ export async function getPublishedPortfolioItem(slug: string) {
 }
 
 export async function getPublishedCaseStudies() {
+  if (!getSupabaseConfig()) return [];
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("case_studies")
@@ -42,6 +46,7 @@ export async function getPublishedCaseStudies() {
 }
 
 export async function getPublishedCaseStudy(slug: string) {
+  if (!getSupabaseConfig()) return null;
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("case_studies")
@@ -56,6 +61,7 @@ export async function getPublishedCaseStudy(slug: string) {
 }
 
 export async function getPublishedLabProjects() {
+  if (!getSupabaseConfig()) return [];
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("lab_projects")
@@ -69,6 +75,7 @@ export async function getPublishedLabProjects() {
 }
 
 export async function getPublishedLabProject(slug: string) {
+  if (!getSupabaseConfig()) return null;
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("lab_projects")
@@ -83,6 +90,7 @@ export async function getPublishedLabProject(slug: string) {
 }
 
 export async function getOpenJobOpenings() {
+  if (!getSupabaseConfig()) return [];
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("job_openings")

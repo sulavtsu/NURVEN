@@ -54,8 +54,15 @@ export function AuthForm({ mode, notice }: AuthFormProps) {
             {isSignup ? "Join NUVREN." : "Welcome back."}
           </h1>
           <p className="mt-3 text-sm leading-6 text-silver/65">
-            {isSignup ? "Create an account with your email and a strong password." : "Sign in to continue to your NUVREN account."}
+            {isSignup
+              ? "Create an account with your email and a strong password. Client and staff access is granted separately."
+              : "Sign in to continue to your NUVREN account."}
           </p>
+          {isSignup && (
+            <p className="mt-4 border-l border-signal/25 pl-4 text-xs leading-5 text-silver/55">
+              Creating an account does not automatically grant a client workspace or staff role. Your NUVREN contact or administrator must invite and authorize access.
+            </p>
+          )}
 
           {notice && <p role="status" className="mt-6 border border-signal/25 bg-signal/6 p-4 text-sm leading-6 text-signal">{notice}</p>}
           {state.message && <p role="status" className="mt-6 border border-signal/25 bg-signal/6 p-4 text-sm leading-6 text-signal">{state.message}</p>}

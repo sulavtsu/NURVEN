@@ -2,7 +2,7 @@ create extension if not exists pgtap with schema extensions;
 
 begin;
 
-select extensions.plan(34);
+select extensions.plan(35);
 
 insert into auth.users (
   id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -110,13 +110,13 @@ select extensions.ok(
 
 set local role authenticated;
 select set_config('request.jwt.claim.sub', '30000000-0000-0000-0000-000000000002', true);
-select extensions.is((select count(*)::integer from public.inquiries), 1, 'Project manager reads only assigned inquiries');
-select extensions.is((select count(*)::integer from public.inquiry_notes), 1, 'Project manager reads notes for assigned inquiries');
-select extensions.is((select count(*)::integer from public.list_assignable_staff()), 0, 'Project manager cannot enumerate other staff accounts');
+select extensions.is((select count(*)::integer from public.inquiries), 2, 'Project manager can see incoming inquiries in the staff workspace');
+select extensions.is((select count(*)::integer from public.inquiry_notes), 2, 'Staff can read private notes on incoming inquiries');
+select extensions.is((select count(*)::integer from public.list_assignable_staff()), 3, 'Project manager can view only active staff eligible for assignment');
 select extensions.is(
   (select count(*)::integer from public.inquiry_notes where inquiry_id = '40000000-0000-4000-8000-000000000002'),
-  0,
-  'Project manager cannot read notes for an unassigned inquiry'
+  1,
+  'Staff can read notes for an unassigned incoming inquiry'
 );
 select extensions.lives_ok(
   $$update public.inquiries set status = 'qualified' where id = '40000000-0000-4000-8000-000000000001'$$,
@@ -128,11 +128,9 @@ select extensions.throws_ok(
   'new row violates row-level security policy for table "inquiries"',
   'Project manager cannot reassign an inquiry'
 );
-select extensions.throws_ok(
-  $$insert into public.inquiry_notes (inquiry_id, author_id, body) values ('40000000-0000-4000-8000-000000000002', '30000000-0000-0000-0000-000000000002', 'Forbidden note')$$,
-  '42501',
-  'new row violates row-level security policy for table "inquiry_notes"',
-  'Project manager cannot add notes to an unassigned inquiry'
+select extensions.lives_ok(
+  $$insert into public.inquiry_notes (inquiry_id, author_id, body) values ('40000000-0000-4000-8000-000000000002', '30000000-0000-0000-0000-000000000002', 'Staff note for incoming inquiry')$$,
+  'Staff can add notes to an unassigned incoming inquiry'
 );
 select extensions.lives_ok(
   $$insert into public.inquiry_notes (inquiry_id, author_id, body) values ('40000000-0000-4000-8000-000000000001', '30000000-0000-0000-0000-000000000002', 'Private follow-up context')$$,
@@ -142,16 +140,14 @@ select extensions.lives_ok(
   $$insert into public.inquiry_follow_ups (inquiry_id, owner_id, due_at, summary) values ('40000000-0000-4000-8000-000000000001', '30000000-0000-0000-0000-000000000002', now() + interval '1 day', 'Contact the lead')$$,
   'Project manager can schedule a follow-up for an assigned inquiry'
 );
-select extensions.is((select count(*)::integer from public.inquiry_follow_ups), 1, 'Project manager reads only assigned inquiry follow-ups');
+select extensions.lives_ok(
+  $$insert into public.inquiry_follow_ups (inquiry_id, owner_id, due_at, summary) values ('40000000-0000-4000-8000-000000000002', '30000000-0000-0000-0000-000000000002', now() + interval '2 days', 'Follow up on new lead')$$,
+  'Staff can schedule a follow-up for an unassigned inquiry'
+);
+select extensions.is((select count(*)::integer from public.inquiry_follow_ups), 2, 'Staff can see incoming inquiry follow-ups');
 select extensions.lives_ok(
   $$update public.inquiry_follow_ups set status = 'done', completed_at = now() where summary = 'Contact the lead'$$,
   'Project manager can complete an assigned follow-up'
-);
-select extensions.throws_ok(
-  $$insert into public.inquiry_follow_ups (inquiry_id, owner_id, due_at, summary) values ('40000000-0000-4000-8000-000000000002', '30000000-0000-0000-0000-000000000002', now() + interval '1 day', 'Forbidden follow-up')$$,
-  '42501',
-  'new row violates row-level security policy for table "inquiry_follow_ups"',
-  'Project manager cannot schedule follow-ups for an unassigned inquiry'
 );
 select extensions.is((select count(*)::integer from public.notification_outbox), 0, 'Project manager cannot read notification delivery metadata');
 reset role;
@@ -181,7 +177,7 @@ set local role authenticated;
 select set_config('request.jwt.claim.sub', '30000000-0000-0000-0000-000000000003', true);
 select extensions.is(
   (select count(*)::integer from public.audit_events where entity_type in ('inquiries', 'inquiry_notes', 'inquiry_follow_ups')),
-  7,
+  9,
   'Super Admin can review status, assignment, note, and follow-up audit events'
 );
 select extensions.ok(

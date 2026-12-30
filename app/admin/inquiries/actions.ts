@@ -14,6 +14,7 @@ type InquiryStatus = (typeof inquiryStatuses)[number];
 type FollowUpStatus = (typeof followUpStatuses)[number];
 const crmRoles = ["super_admin", "administrator", "project_manager"] as const;
 const adminRoles = ["super_admin", "administrator"] as const;
+const staffRoles = ["super_admin", "administrator", "project_manager", "content_manager", "hr_manager", "developer"] as const;
 
 function isInquiryStatus(value: string): value is InquiryStatus {
   return inquiryStatuses.some((status) => status === value);
@@ -54,23 +55,20 @@ export async function updateInquiryStatus(
   }
 
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("inquiries")
-    .update({
-      status,
-      closed_at: ["won", "lost", "spam"].includes(status) ? new Date().toISOString() : null,
-    })
-    .eq("id", inquiryId)
-    .select("id")
-    .maybeSingle();
+  const { error } = await supabase.rpc("update_inquiry_status", {
+    p_inquiry_id: inquiryId,
+    p_status: status,
+  });
 
-  if (error || !data) {
+  if (error) {
     logMutationFailure("Unable to update inquiry status", error?.code);
     return actionError("The inquiry status could not be updated. Check your access and try again.");
   }
 
   revalidatePath("/admin/inquiries");
   revalidatePath(`/admin/inquiries/${inquiryId}`);
+  revalidatePath("/staff/inquiries");
+  revalidatePath(`/staff/inquiries/${inquiryId}`);
   return actionSuccess("Status updated.");
 }
 
@@ -113,6 +111,8 @@ export async function assignInquiry(
 
   revalidatePath("/admin/inquiries");
   revalidatePath(`/admin/inquiries/${inquiryId}`);
+  revalidatePath("/staff/inquiries");
+  revalidatePath(`/staff/inquiries/${inquiryId}`);
   return actionSuccess("Assignment updated.");
 }
 
@@ -120,7 +120,7 @@ export async function addInquiryNote(
   _previous: InquiryActionState,
   formData: FormData,
 ): Promise<InquiryActionState> {
-  const authorization = await requireStaffRole(crmRoles);
+  const authorization = await requireStaffRole(staffRoles);
   const inquiryId = readText(formData, "inquiryId", 36);
   const body = readText(formData, "body", 4000);
   if (!inquiryId || !uuidPattern.test(inquiryId) || !body) {
@@ -139,6 +139,7 @@ export async function addInquiryNote(
   }
 
   revalidatePath(`/admin/inquiries/${inquiryId}`);
+  revalidatePath(`/staff/inquiries/${inquiryId}`);
   return actionSuccess("Private note added.");
 }
 
@@ -146,7 +147,7 @@ export async function addInquiryFollowUp(
   _previous: InquiryActionState,
   formData: FormData,
 ): Promise<InquiryActionState> {
-  const authorization = await requireStaffRole(crmRoles);
+  const authorization = await requireStaffRole(staffRoles);
   const inquiryId = readText(formData, "inquiryId", 36);
   const summary = readText(formData, "summary", 300);
   const dueDate = readText(formData, "dueDate", 10);
@@ -171,6 +172,7 @@ export async function addInquiryFollowUp(
   }
 
   revalidatePath(`/admin/inquiries/${inquiryId}`);
+  revalidatePath(`/staff/inquiries/${inquiryId}`);
   return actionSuccess("Follow-up scheduled.");
 }
 
@@ -178,7 +180,7 @@ export async function updateInquiryFollowUp(
   _previous: InquiryActionState,
   formData: FormData,
 ): Promise<InquiryActionState> {
-  await requireStaffRole(crmRoles);
+  await requireStaffRole(staffRoles);
   const followUpId = readText(formData, "followUpId", 36);
   const inquiryId = readText(formData, "inquiryId", 36);
   const status = readText(formData, "status", 20);
@@ -207,6 +209,7 @@ export async function updateInquiryFollowUp(
   }
 
   revalidatePath(`/admin/inquiries/${inquiryId}`);
+  revalidatePath(`/staff/inquiries/${inquiryId}`);
   return actionSuccess("Follow-up updated.");
 }
 

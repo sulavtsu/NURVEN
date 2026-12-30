@@ -95,6 +95,10 @@
 
 ## Phase 3 — Client portal and AI assistant
 
+**Status:** Role-aware account routing, portal access requests, and client project workspaces are implemented locally. The project workspace migration and assessment route are included; the migrations require local Docker validation and production rollout approval.
+
+**Portal access requests:** Account holders can request client or staff access from their account page. The new `portal_access_requests` migration stores requests; Super Admins/Administrators can approve client membership or assign an allowed staff role, or reject a request. Requests never grant access until an authorized administrator approves them. The migration is local only and must be applied to the target database before the request controls work there.
+
 **Proposed modules, in order**
 
 1. Client identity invitation and explicit organization membership.
@@ -161,7 +165,8 @@ The current `.env.example` documents provider names without secret values. Inqui
 
 ## Current known limitations
 
-- The account screen is not a client portal. The first private admin workflow manages inquiries only.
+- The account screen routes active staff and client memberships to their role-aware portal entry pages. The client page can identify active organizations, but project milestones, updates, file sharing, and feedback have not been implemented.
+- Staff portal cards expose only the existing tools permitted by assigned roles. Developer-only tools and a staff/client invitation UI are not implemented; initial staff role provisioning remains controlled.
 - The Phase 1 CRM migration remains undeployed; the production database does not yet include CRM or Phase 2 tables.
 - Career CV malware scanning, retention/deletion, rejected-file cleanup, and notification retry require operational processes or later implementation.
 - No real job openings are seeded. Public listings remain empty until HR publishes approved roles.

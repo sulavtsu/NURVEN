@@ -7,8 +7,8 @@ export function PageHero({ eyebrow, title, intro }: { eyebrow: string; title: st
       <div className="container-shell relative min-h-[420px] py-20 md:min-h-[510px] md:py-24">
         <div className="rise-in max-w-[980px]">
           <p className="eyebrow mb-7 flex items-center gap-3"><span className="h-px w-8 bg-signal/70" /> {eyebrow}</p>
-          <h1 className="display-title max-w-5xl">{title}</h1>
-          <p className="mt-8 max-w-2xl text-base leading-8 text-silver/65 md:text-lg">{intro}</p>
+          <h1 className="page-title max-w-5xl">{title}</h1>
+          <p className="content-copy mt-7 max-w-2xl text-[15px] leading-7 text-silver/65 md:mt-8 md:text-lg md:leading-8">{intro}</p>
         </div>
       </div>
     </section>

@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test tests/authz.test.ts tests/inquiries.test.ts tests/content-validation.test.ts tests/careers-validation.test.ts",
+    "test": "tsx --test tests/authz.test.ts tests/access-requests.test.ts tests/inquiries.test.ts tests/content-validation.test.ts tests/careers-validation.test.ts tests/assessment.test.ts",
     "test:db": "supabase test db"
   },
   "dependencies": {

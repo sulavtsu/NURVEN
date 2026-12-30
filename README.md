@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # NUVREN Corporate Website
 
 A responsive Next.js App Router website for NUVREN. Public copy is intentionally careful not to claim unverified registrations, customers, partnerships, awards, employees, research outcomes, or production projects.
@@ -69,6 +68,3 @@ These commands use only the local Supabase stack. For a hosted migration, verify
 Deploy to Vercel by importing the project, setting the environment variables for the target environment, and running the production build. Set `NEXT_PUBLIC_SITE_URL` to the confirmed deployment URL, configure a verified Resend sender identity and recipient, provision Upstash Redis for the shared production limiter, and test contact and career submissions end to end. If CV upload is enabled, verify the bucket is private and test access controls.
 
 The Privacy Policy and Terms are starter copy, not legal advice. Have them reviewed for the operating entity, actual providers, retention practices, and applicable jurisdiction before launch. The domain, legal identity, and contact information must be confirmed by the operator.
-=======
-# NURVEN
->>>>>>> 237d6ab9c0293fde44a12587038e59b623a47094

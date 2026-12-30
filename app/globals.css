@@ -36,6 +36,7 @@ body {
   font-family: "Inter Variable", sans-serif;
   margin: 0;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
   overflow-x: hidden;
 }
 ::selection { background: var(--signal); color: var(--obsidian); }
@@ -54,6 +55,11 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .display-title {
   font: 500 clamp(48px, 7vw, 92px)/.94 "Space Grotesk", sans-serif;
   letter-spacing: -.072em;
+}
+.page-title {
+  font: 500 clamp(43px, 6.3vw, 82px)/.98 "Space Grotesk", sans-serif;
+  letter-spacing: -.068em;
+  text-wrap: balance;
 }
 .section-title {
   font: 500 clamp(38px, 5vw, 68px)/1.02 "Space Grotesk", sans-serif;
@@ -86,13 +92,25 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .button-secondary:hover { border-color: rgba(184,244,209,.55); background: rgba(184,244,209,.055); transform: translateY(-2px); }
 .field {
   width: 100%; border: 1px solid rgba(199,210,223,.18); border-radius: 0;
-  background: rgba(17,28,44,.56); color: var(--pearl); padding: 14px 15px;
-  outline: none; transition: border-color .2s ease, background .2s ease;
+  background: rgba(17,28,44,.56); color: var(--pearl); min-height: 48px; padding: 12px 15px;
+  outline: none; transition: border-color .2s ease, background .2s ease, box-shadow .2s ease;
 }
-.field:focus { border-color: var(--signal); background: rgba(17,28,44,.78); }
+.field:focus { border-color: var(--signal); background: rgba(17,28,44,.78); box-shadow: 0 0 0 3px rgba(184,244,209,.08); }
 .field::placeholder { color: #68798d; }
-.field-label { display: block; margin-bottom: 8px; color: #d3dce6; font-size: 12px; }
+.field-label { display: block; margin-bottom: 8px; color: #d3dce6; font-size: 12px; font-weight: 600; }
 .card-outline { border: 1px solid var(--line); background: rgba(17,28,44,.35); }
+textarea.field { min-height: 120px; }
+select.field { cursor: pointer; }
+
+.content-copy { text-wrap: pretty; }
+.interactive-card {
+  transition: border-color .28s ease, background .28s ease, transform .28s ease, box-shadow .28s ease;
+}
+.interactive-card:hover {
+  border-color: rgba(184,244,209,.38);
+  transform: translateY(-3px);
+  box-shadow: 0 22px 60px rgba(0,0,0,.22);
+}
 
 @keyframes rise-in { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes float-slow { 0%, 100% { transform: translate3d(0,0,0) rotate(0deg); } 50% { transform: translate3d(0,-12px,0) rotate(3deg); } }
@@ -155,5 +173,6 @@ main { min-height: 70vh; }
   .container-shell { width: min(100% - 36px, 1200px); }
   .wide-shell { width: min(100% - 36px, 1440px); }
   .display-title { letter-spacing: -.065em; }
+  .page-title { letter-spacing: -.055em; }
   .grid-surface { background-size: 42px 42px; }
 }

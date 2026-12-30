@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 const routes = [
   "", "/about", "/divisions", "/services", "/solutions", "/projects", "/case-studies",
-  "/labs", "/research", "/careers", "/contact", "/privacy", "/terms",
+  "/labs", "/research", "/careers", "/assessment", "/contact", "/privacy", "/terms",
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
